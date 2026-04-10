@@ -1,0 +1,88 @@
+# Binaries and executables
+*.exe
+*.exe~
+*.dll
+*.so
+*.so.*
+*.dylib
+*.o
+*.a
+*.lib
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio cache/options
+.vs/
+.vscode/
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Rider IDE
+.idea/
+*.sln.iml
+*.sw?
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Test Results
+TestResults/
+test-results/
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+
+# Package References Lock File
+packages.lock.json
+
+# Entity Framework
+Migrations/
+
+# User Secrets
+secrets.json
+
+# Local user-specific files
+appsettings.Development.json
+appsettings.local.json
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Build artifacts
+artifacts/
+publish/
+
+# Coverage reports
+coverage/
+*.coverage

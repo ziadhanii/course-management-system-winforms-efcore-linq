@@ -1,0 +1,23 @@
+using BusinessLogic.DTOs.Student;
+using FluentValidation;
+
+namespace BusinessLogic.Validators;
+
+public class StudentCreateValidator : AbstractValidator<StudentCreateDto>
+{
+    public StudentCreateValidator()
+    {
+        RuleFor(x => x.FirstName)
+            .NotEmpty().WithMessage("First name is required")
+            .MaximumLength(100).WithMessage("First name cannot exceed 100 characters");
+
+        RuleFor(x => x.LastName)
+            .NotEmpty().WithMessage("Last name is required")
+            .MaximumLength(100).WithMessage("Last name cannot exceed 100 characters");
+
+        RuleFor(x => x.Phone)
+            .MaximumLength(11).WithMessage("Phone number cannot exceed 11 characters")
+            .Matches(@"^[0-9]*$").WithMessage("Phone number must contain only digits")
+            .When(x => !string.IsNullOrEmpty(x.Phone));
+    }
+}
