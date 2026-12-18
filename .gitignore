@@ -64,6 +64,8 @@ packages.lock.json
 Migrations/
 !/DataAccess/Migrations/
 !/DataAccess/Migrations/*.cs
+!/API/Auth/Migrations/
+!/API/Auth/Migrations/*.cs
 
 # User Secrets
 secrets.json

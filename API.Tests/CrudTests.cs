@@ -1,4 +1,6 @@
 using System.Net;
+using API.Auth;
+using System.Security.Cryptography;
 using System.Net.Http.Json;
 using System.Text.Json;
 using DataAccess.Context;
@@ -14,20 +16,26 @@ using Xunit;
 
 namespace API.Tests;
 
-public sealed class CrudTests
+public sealed partial class CrudTests
 {
     [Fact]
     public async Task CreatesReadsUpdatesAndDeletesAllSixResources()
     {
         using var app = new TestApplication();
+        app.UseKestrel(0);
         using var client = app.CreateClient();
         await app.CreateDatabaseAsync();
+        await app.CreateUserAsync("curator@example.test", Roles.Admin);
+        await SignInAsync(client, "curator@example.test");
 
         var department = await CreateAsync(client, "departments", new { name = "Test Department", location = "A" });
         var instructor = await CreateAsync(client, "instructors", new { firstName = "Test", lastName = "Instructor", departmentId = department.Id });
         var student = await CreateAsync(client, "students", new { firstName = "Test", lastName = "Student" });
         var course = await CreateAsync(client, "courses", new { name = "Test Course", duration = 10, departmentId = department.Id, instructorId = instructor.Id });
         var session = await CreateAsync(client, "course-sessions", new { title = "Test Session", date = "2026-12-18", courseId = course.Id, instructorId = instructor.Id });
+        var enrollmentUrl = $"/api/courses/{course.Id}/students/{student.Id}";
+        using var enrolled = await client.PutAsync(enrollmentUrl, null);
+        Assert.Equal(HttpStatusCode.NoContent, enrolled.StatusCode);
         var attendance = await CreateAsync(client, "attendance", new { courseSessionId = session.Id, studentId = student.Id });
 
         await UpdateAsync(client, department.Url, new { name = "Renamed Department", location = "B", managerId = instructor.Id }, "name", "Renamed Department");
@@ -48,6 +56,8 @@ public sealed class CrudTests
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
 
         await UpdateAsync(client, department.Url, new { name = "Renamed Department", location = "B" }, "name", "Renamed Department");
+        using var unenrolled = await client.DeleteAsync(enrollmentUrl);
+        Assert.Equal(HttpStatusCode.NoContent, unenrolled.StatusCode);
         foreach (var url in new[] { attendance.Url, session.Url, course.Url, student.Url, instructor.Url, department.Url })
         {
             using var deleted = await client.DeleteAsync(url);
@@ -62,8 +72,11 @@ public sealed class CrudTests
     public async Task ListsArePagedAndFailuresUseProblemDetails()
     {
         using var app = new TestApplication();
+        app.UseKestrel(0);
         using var client = app.CreateClient();
         await app.CreateDatabaseAsync();
+        await app.CreateUserAsync("curator@example.test", Roles.Admin);
+        await SignInAsync(client, "curator@example.test");
 
         foreach (var resource in new[] { "courses", "course-sessions", "departments", "instructors", "students", "attendance" })
         {
@@ -109,26 +122,56 @@ public sealed class CrudTests
 
     private sealed class TestApplication : WebApplicationFactory<Program>
     {
+        private readonly string authDatabase = $"Data Source=auth-{Guid.NewGuid():N};Mode=Memory;Cache=Shared";
+        private readonly string courseDatabase = $"Data Source=course-{Guid.NewGuid():N};Mode=Memory;Cache=Shared;Foreign Keys=True";
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseSetting("ConnectionStrings:CourseManagement", "Unused by SQLite tests");
+            builder.UseSetting("Jwt:Key", Convert.ToHexString(RandomNumberGenerator.GetBytes(48)));
             builder.ConfigureTestServices(services =>
             {
                 services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
-                services.AddSingleton(_ =>
-                {
-                    var connection = new SqliteConnection("Data Source=:memory:;Foreign Keys=True");
-                    connection.Open();
-                    return connection;
-                });
-                services.AddDbContext<AppDbContext>((provider, options) => options.UseSqlite(provider.GetRequiredService<SqliteConnection>()));
+                services.RemoveAll<IDbContextOptionsConfiguration<AuthDbContext>>();
+                services.AddKeyedSingleton("course-anchor", (_, _) => Open(courseDatabase));
+                services.AddKeyedSingleton("auth-anchor", (_, _) => Open(authDatabase));
+                services.AddDbContext<AppDbContext>(options => options.UseSqlite(courseDatabase));
+                services.AddDbContext<AuthDbContext>(options => options.UseSqlite(authDatabase));
             });
         }
 
         public async Task CreateDatabaseAsync()
         {
+            _ = Services.GetRequiredKeyedService<SqliteConnection>("course-anchor");
+            _ = Services.GetRequiredKeyedService<SqliteConnection>("auth-anchor");
             using var scope = Services.CreateScope();
             await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreatedAsync();
+            await scope.ServiceProvider.GetRequiredService<AuthDbContext>().Database.EnsureCreatedAsync();
+        }
+
+        public async Task CreateUserAsync(string email, string role, int? instructorId = null)
+        {
+            using var scope = Services.CreateScope();
+            var auth = scope.ServiceProvider.GetRequiredService<AuthService>();
+            var (_, result) = await auth.CreateAsync(email, TestPassword, role, instructorId, CancellationToken.None);
+            Assert.True(result.Succeeded, string.Join("; ", result.Errors.Select(x => x.Description)));
+        }
+
+        public async Task LinkStudentAsync(string email, int studentId)
+        {
+            using var scope = Services.CreateScope();
+            var users = scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<AppUser>>();
+            var user = await users.FindByEmailAsync(email);
+            Assert.NotNull(user);
+            user.StudentId = studentId;
+            Assert.True((await users.UpdateAsync(user)).Succeeded);
+        }
+
+        private static SqliteConnection Open(string connectionString)
+        {
+            var connection = new SqliteConnection(connectionString);
+            connection.Open();
+            return connection;
         }
     }
 }

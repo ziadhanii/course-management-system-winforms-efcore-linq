@@ -43,12 +43,15 @@ The API uses the same SQL Server model as WinForms. It does not create, update, 
 
 ```sh
 dotnet user-secrets set 'ConnectionStrings:CourseManagement' 'Server=.;Database=Course-Management-DB;Trusted_Connection=True;TrustServerCertificate=True' --project API/API.csproj
+# Use a freshly generated secret, never a value committed to the repo.
+dotnet user-secrets set 'Jwt:Key' "$(openssl rand -hex 48)" --project API/API.csproj
+# Initialize both SQL Server contexts first (see below).
 dotnet run --project API/API.csproj --launch-profile http
 ```
 
 Open [Swagger UI](http://localhost:5080/swagger/index.html) or [OpenAPI JSON](http://localhost:5080/swagger/v1/swagger.json). To build only the API on a machine without Windows targeting support, run `dotnet build API/API.csproj`.
 
-This API has no authentication. Keep it on localhost for development; do not expose it or point a public deployment at a database with real student or instructor information.
+The launch profile is for localhost development. Do not send passwords or tokens over plain HTTP outside localhost. Public deployment and email verification are not configured.
 
 | Resource | Collection route |
 | --- | --- |
@@ -76,8 +79,35 @@ The tests use a temporary in-memory SQLite database through the shared EF Core m
 The initial migration includes the existing schema and sample records from the EF Core model. To initialize a **new, empty database**, configure the connection string for that database and run these commands from the repository root:
 
 ```sh
-dotnet tool install --global dotnet-ef --version 10.0.5
+dotnet tool install --global dotnet-ef --version 10.0.16
 dotnet ef database update --project DataAccess --startup-project API --context AppDbContext -- --environment Development
 ```
 
 Do not apply the initial migration to a database that already has the course-management tables but no matching migration history. Back it up and reconcile its schema and migration history first. The API and WinForms can use an already-initialized database without applying this migration again.
+
+Apply the separate `AuthDbContext` migration to initialize ASP.NET Core Identity and its history in the `auth` schema. This migration does not change the course tables. No migration runs automatically on startup.
+
+```sh
+dotnet ef database update --project API --startup-project API --context AuthDbContext -- --environment Development
+```
+
+### Authentication and roles
+
+- `POST /api/auth/register` creates a Student account. It cannot assign roles or claim a student record. `POST /api/auth/login` returns a 15-minute access token and a 14-day refresh token. `GET /api/auth/me` returns the signed-in account and its roles.
+- Use Swagger **Authorize** to paste the access token. `POST /api/auth/refresh` rotates the refresh token; the old token cannot be used again. `POST /api/auth/revoke-refresh-token` invalidates the submitted refresh token. Revoking a refresh token does not invalidate an already issued access token before its expiry.
+- **Public**: list and read the course catalog and departments. **Admin**: all underlying CRUD and enrollment management. **Instructor**: assigned sessions and their attendance, plus the roster of assigned courses (no phone numbers). Instructors cannot reassign a session to someone else, move recorded attendance to another course, or mark attendance for students not enrolled in the course.
+- **Student**: `GET/PUT /api/students/me` for the linked profile, `GET /api/students/me/courses` for enrolled courses, session reads limited to enrolled courses, and attendance reads limited to their own rows. Records outside a user's scope are returned as `404`; endpoints outside their role return `403`.
+- The course roster is `GET /api/courses/{courseId}/students`. Only admins can `PUT` or `DELETE /api/courses/{courseId}/students/{studentId}` to add or remove enrollments.
+
+Provision privileged accounts only from a trusted terminal. These commands prompt for a password without echoing it. There are no default accounts or passwords.
+
+```sh
+dotnet run --project API -- provision-user Admin admin@example.test
+dotnet run --project API -- provision-user Instructor instructor@example.test 1
+```
+
+A self-registered account can log in immediately, but has no access to existing student records until an operator independently verifies ownership and links that account ID to a student ID. Do not match by an unverified signup email or name. The account ID is returned by registration and by `GET /api/auth/me`.
+
+```sh
+dotnet run --project API -- link-student '<verified-account-id>' '<student-id>'
+```

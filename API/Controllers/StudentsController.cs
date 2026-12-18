@@ -1,8 +1,10 @@
+using API.Auth;
 using API.Contracts;
 using API.Infrastructure;
 using BusinessLogic.DTOs.Student;
 using BusinessLogic.Interfaces;
 using DataAccess.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
@@ -13,6 +15,7 @@ namespace API.Controllers;
 public sealed class StudentsController(IStudentService service, PagedQueries queries, IUnitOfWork unitOfWork) : ControllerBase
 {
     [HttpGet]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType<PageResponse<StudentDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PageResponse<StudentDto>>> GetAll([FromQuery] PageRequest paging,
@@ -20,6 +23,7 @@ public sealed class StudentsController(IStudentService service, PagedQueries que
         Ok(await queries.GetStudentsAsync(paging, cancellationToken));
 
     [HttpGet("{id:int}")]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType<StudentDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<StudentDto>> Get([FromRoute] int id)
@@ -29,6 +33,7 @@ public sealed class StudentsController(IStudentService service, PagedQueries que
     }
 
     [HttpPost]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType<StudentDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<StudentDto>> Add([FromBody] StudentCreateDto request)
@@ -40,6 +45,7 @@ public sealed class StudentsController(IStudentService service, PagedQueries que
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -56,6 +62,7 @@ public sealed class StudentsController(IStudentService service, PagedQueries que
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

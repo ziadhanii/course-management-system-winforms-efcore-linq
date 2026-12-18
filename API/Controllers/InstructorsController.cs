@@ -1,8 +1,10 @@
+using API.Auth;
 using API.Contracts;
 using API.Infrastructure;
 using BusinessLogic.DTOs.Instructor;
 using BusinessLogic.Interfaces;
 using DataAccess.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
@@ -13,6 +15,7 @@ namespace API.Controllers;
 public sealed class InstructorsController(IInstructorService service, PagedQueries queries, IUnitOfWork unitOfWork) : ControllerBase
 {
     [HttpGet]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType<PageResponse<InstructorDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PageResponse<InstructorDto>>> GetAll([FromQuery] PageRequest paging,
@@ -20,6 +23,7 @@ public sealed class InstructorsController(IInstructorService service, PagedQueri
         Ok(await queries.GetInstructorsAsync(paging, cancellationToken));
 
     [HttpGet("{id:int}")]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType<InstructorDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<InstructorDto>> Get([FromRoute] int id)
@@ -29,6 +33,7 @@ public sealed class InstructorsController(IInstructorService service, PagedQueri
     }
 
     [HttpPost]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType<InstructorDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<InstructorDto>> Add([FromBody] InstructorCreateDto request)
@@ -40,6 +45,7 @@ public sealed class InstructorsController(IInstructorService service, PagedQueri
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -57,6 +63,7 @@ public sealed class InstructorsController(IInstructorService service, PagedQueri
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

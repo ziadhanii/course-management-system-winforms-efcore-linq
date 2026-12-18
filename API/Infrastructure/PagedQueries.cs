@@ -31,39 +31,50 @@ public sealed class PagedQueries(IUnitOfWork unitOfWork, TypeAdapterConfig mapst
         ReadPageAsync(unitOfWork.Students.Query().AsNoTracking().OrderBy(x => x.Id).ProjectToType<StudentDto>(mapster),
             page, cancellationToken);
 
-    public Task<PageResponse<CourseSessionDto>> GetCourseSessionsAsync(PageRequest page, int? courseId,
+    public Task<PageResponse<CourseSessionDto>> GetCourseSessionsAsync(IQueryable<CourseSession> source, PageRequest page, int? courseId,
         CancellationToken cancellationToken)
     {
-        var query = unitOfWork.CourseSessions.Query().AsNoTracking();
+        var query = source.AsNoTracking();
         if (courseId is int id)
             query = query.Where(x => x.CourseId == id);
 
-        return ReadPageAsync(query.OrderBy(x => x.Id).Select(x => new CourseSessionDto
-        {
-            Id = x.Id,
-            CourseId = x.CourseId,
-            CourseName = x.Course.Name,
-            InstructorId = x.InstructorId,
-            InstructorName = x.Instructor.FirstName + " " + x.Instructor.LastName,
-            Date = x.Date,
-            Title = x.Title,
-            AttendanceCount = x.CourseSessionAttendances.Count
-        }), page, cancellationToken);
+        return ReadPageAsync(query.OrderBy(x => x.Id).Select(SessionProjection), page, cancellationToken);
     }
 
-    public Task<PageResponse<AttendanceDto>> GetAttendanceAsync(PageRequest page, int? courseSessionId,
+    public async Task<Result<CourseSessionDto>> GetSessionAsync(IQueryable<CourseSession> source, int id,
         CancellationToken cancellationToken)
     {
-        var query = unitOfWork.CourseSessionAttendances.Query().AsNoTracking();
+        var item = await source.AsNoTracking().Where(x => x.Id == id).Select(SessionProjection)
+            .SingleOrDefaultAsync(cancellationToken);
+        return item is null ? Result<CourseSessionDto>.FailureResult("Session not found")
+            : Result<CourseSessionDto>.SuccessResult(item);
+    }
+
+    private static readonly Expression<Func<CourseSession, CourseSessionDto>> SessionProjection = x => new()
+    {
+        Id = x.Id,
+        CourseId = x.CourseId,
+        CourseName = x.Course.Name,
+        InstructorId = x.InstructorId,
+        InstructorName = x.Instructor.FirstName + " " + x.Instructor.LastName,
+        Date = x.Date,
+        Title = x.Title,
+        AttendanceCount = x.CourseSessionAttendances.Count
+    };
+
+    public Task<PageResponse<AttendanceDto>> GetAttendanceAsync(IQueryable<CourseSessionAttendance> source, PageRequest page, int? courseSessionId,
+        CancellationToken cancellationToken)
+    {
+        var query = source.AsNoTracking();
         if (courseSessionId is int id)
             query = query.Where(x => x.CourseSessionId == id);
 
         return ReadPageAsync(query.OrderBy(x => x.Id).Select(AttendanceProjection), page, cancellationToken);
     }
 
-    public async Task<Result<AttendanceDto>> GetAttendanceByIdAsync(int id, CancellationToken cancellationToken)
+    public async Task<Result<AttendanceDto>> GetAttendanceByIdAsync(IQueryable<CourseSessionAttendance> source, int id, CancellationToken cancellationToken)
     {
-        var item = await unitOfWork.CourseSessionAttendances.Query().AsNoTracking()
+        var item = await source.AsNoTracking()
             .Where(x => x.Id == id).Select(AttendanceProjection).SingleOrDefaultAsync(cancellationToken);
 
         return item is null
@@ -82,7 +93,7 @@ public sealed class PagedQueries(IUnitOfWork unitOfWork, TypeAdapterConfig mapst
         Notes = x.Notes
     };
 
-    private static async Task<PageResponse<T>> ReadPageAsync<T>(IQueryable<T> query, PageRequest page,
+    internal static async Task<PageResponse<T>> ReadPageAsync<T>(IQueryable<T> query, PageRequest page,
         CancellationToken cancellationToken)
     {
         var total = await query.CountAsync(cancellationToken);
