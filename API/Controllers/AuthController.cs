@@ -2,11 +2,10 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace API.Controllers;
 
-[ApiController]
 [Route("api/auth")]
 [EnableRateLimiting("auth")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class AuthController(AuthService auth) : ControllerBase
+public sealed class AuthController(AuthService auth) : BaseApiController
 {
     [HttpPost("register")]
     [ProducesResponseType<AccountResponse>(StatusCodes.Status201Created)]

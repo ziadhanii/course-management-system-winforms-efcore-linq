@@ -1,6 +1,7 @@
-namespace API.Infrastructure;
+namespace API.Controllers;
 
-internal static class ResultExtensions
+[ApiController]
+public abstract class BaseApiController : ControllerBase
 {
     // The shared WinForms Result has messages, not typed error codes. Only expose known public messages.
     private static readonly HashSet<string> NotFoundMessages =
@@ -22,36 +23,34 @@ internal static class ResultExtensions
 
     private const string DuplicateAttendance = "Attendance record already exists for this student";
 
-    public static ObjectResult ToProblem<T>(this Result<T> result, ControllerBase controller) =>
-        ToProblem(result.Success, result.ErrorMessage, result.ValidationErrors, controller);
+    protected ActionResult FromResult<T>(Result<T> result, Func<T, ActionResult>? onSuccess = null) =>
+        result.Success
+            ? onSuccess is null ? Ok(result.Data) : onSuccess(result.Data!)
+            : ToProblem(result.ErrorMessage, result.ValidationErrors);
 
-    public static ObjectResult ToProblem(this Result result, ControllerBase controller) =>
-        ToProblem(result.Success, result.ErrorMessage, result.ValidationErrors, controller);
+    protected ActionResult FromResult(Result result) =>
+        result.Success ? NoContent() : ToProblem(result.ErrorMessage, result.ValidationErrors);
 
-    private static ObjectResult ToProblem(bool success, string? error, IReadOnlyCollection<string> validationErrors,
-        ControllerBase controller)
+    private ObjectResult ToProblem(string? error, IReadOnlyCollection<string> validationErrors)
     {
-        if (success)
-            throw new InvalidOperationException("Cannot convert a successful result to a problem.");
-
         if (validationErrors.Contains(DuplicateAttendance))
-            return controller.Problem(statusCode: StatusCodes.Status409Conflict, detail: DuplicateAttendance);
+            return Problem(statusCode: StatusCodes.Status409Conflict, detail: DuplicateAttendance);
 
         if (validationErrors.Count > 0)
         {
             // Shared services preserve the messages, but discard the original field names.
             foreach (var message in validationErrors)
-                controller.ModelState.AddModelError(string.Empty, message);
-            return (ObjectResult)controller.ValidationProblem(controller.ModelState);
+                ModelState.AddModelError(string.Empty, message);
+            return (ObjectResult)ValidationProblem(ModelState);
         }
 
         if (error is not null && NotFoundMessages.Contains(error))
-            return controller.Problem(statusCode: StatusCodes.Status404NotFound, detail: error);
+            return Problem(statusCode: StatusCodes.Status404NotFound, detail: error);
 
         if (error is not null && ConflictMessages.Contains(error))
-            return controller.Problem(statusCode: StatusCodes.Status409Conflict, detail: error);
+            return Problem(statusCode: StatusCodes.Status409Conflict, detail: error);
 
-        return controller.Problem(statusCode: StatusCodes.Status500InternalServerError,
+        return Problem(statusCode: StatusCodes.Status500InternalServerError,
             detail: "The operation could not be completed.");
     }
 }

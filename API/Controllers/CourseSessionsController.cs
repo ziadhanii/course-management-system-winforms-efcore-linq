@@ -1,9 +1,8 @@
 namespace API.Controllers;
 
-[ApiController]
 [Route("api/course-sessions")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
-public sealed class CourseSessionsController(ICourseSessionService service, PagedQueries queries, CourseAccess access) : ControllerBase
+public sealed class CourseSessionsController(ICourseSessionService service, PagedQueries queries, CourseAccess access) : BaseApiController
 {
     [HttpGet]
     [Authorize(Roles = Roles.CourseMembers)]
@@ -20,7 +19,7 @@ public sealed class CourseSessionsController(ICourseSessionService service, Page
     public async Task<ActionResult<CourseSessionDto>> Get([FromRoute] int id, CancellationToken cancellationToken)
     {
         var result = await queries.GetSessionAsync(await access.SessionsAsync(), id, cancellationToken);
-        return result.Success ? Ok(result.Data) : result.ToProblem(this);
+        return FromResult(result);
     }
 
     [HttpPost]
@@ -40,9 +39,7 @@ public sealed class CourseSessionsController(ICourseSessionService service, Page
             Date = request.Date!.Value,
             Title = request.Title,
         });
-        return result.Success
-            ? CreatedAtAction(nameof(Get), new { id = result.Data!.Id }, result.Data)
-            : result.ToProblem(this);
+        return FromResult(result, data => CreatedAtAction(nameof(Get), new { id = data.Id }, data));
     }, cancellationToken);
 
     [HttpPut("{id:int}")]
@@ -65,7 +62,7 @@ public sealed class CourseSessionsController(ICourseSessionService service, Page
             Date = request.Date!.Value,
             Title = request.Title,
         });
-        return result.Success ? NoContent() : result.ToProblem(this);
+        return FromResult(result, _ => NoContent());
     }, cancellationToken);
 
     [HttpDelete("{id:int}")]
@@ -80,7 +77,7 @@ public sealed class CourseSessionsController(ICourseSessionService service, Page
             return NotFound();
 
         var result = await service.DeleteSessionAsync(id);
-        return result.Success ? NoContent() : result.ToProblem(this);
+        return FromResult(result);
     }, cancellationToken);
 
     [HttpPut("{id:int}/restore")]
@@ -92,6 +89,6 @@ public sealed class CourseSessionsController(ICourseSessionService service, Page
         CancellationToken cancellationToken)
     {
         var result = await restore.RestoreSessionAsync(id, cancellationToken);
-        return result.Success ? NoContent() : result.ToProblem(this);
+        return FromResult(result);
     }
 }

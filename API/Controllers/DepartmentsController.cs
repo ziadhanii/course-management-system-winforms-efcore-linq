@@ -2,10 +2,9 @@ using BusinessLogic.DTOs.Department;
 
 namespace API.Controllers;
 
-[ApiController]
 [Route("api/departments")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
-public sealed class DepartmentsController(IDepartmentService service, PagedQueries queries) : ControllerBase
+public sealed class DepartmentsController(IDepartmentService service, PagedQueries queries) : BaseApiController
 {
     [HttpGet]
     [ProducesResponseType<PageResponse<DepartmentDto>>(StatusCodes.Status200OK)]
@@ -20,7 +19,7 @@ public sealed class DepartmentsController(IDepartmentService service, PagedQueri
     public async Task<ActionResult<DepartmentDto>> Get([FromRoute] int id)
     {
         var result = await service.GetDepartmentByIdAsync(id);
-        return result.Success ? Ok(result.Data) : result.ToProblem(this);
+        return FromResult(result);
     }
 
     [HttpPost]
@@ -30,9 +29,7 @@ public sealed class DepartmentsController(IDepartmentService service, PagedQueri
     public async Task<ActionResult<DepartmentDto>> Add([FromBody] DepartmentCreateDto request)
     {
         var result = await service.CreateDepartmentAsync(request);
-        return result.Success
-            ? CreatedAtAction(nameof(Get), new { id = result.Data!.Id }, result.Data)
-            : result.ToProblem(this);
+        return FromResult(result, data => CreatedAtAction(nameof(Get), new { id = data.Id }, data));
     }
 
     [HttpPut("{id:int}")]
@@ -49,7 +46,7 @@ public sealed class DepartmentsController(IDepartmentService service, PagedQueri
             Location = request.Location,
             ManagerId = request.ManagerId,
         });
-        return result.Success ? NoContent() : result.ToProblem(this);
+        return FromResult(result, _ => NoContent());
     }
 
     [HttpDelete("{id:int}")]
@@ -60,7 +57,7 @@ public sealed class DepartmentsController(IDepartmentService service, PagedQueri
     public async Task<IActionResult> Delete([FromRoute] int id)
     {
         var result = await service.DeleteDepartmentAsync(id);
-        return result.Success ? NoContent() : result.ToProblem(this);
+        return FromResult(result);
     }
 
     [HttpPut("{id:int}/restore")]
@@ -72,6 +69,6 @@ public sealed class DepartmentsController(IDepartmentService service, PagedQueri
         CancellationToken cancellationToken)
     {
         var result = await restore.RestoreDepartmentAsync(id, cancellationToken);
-        return result.Success ? NoContent() : result.ToProblem(this);
+        return FromResult(result);
     }
 }

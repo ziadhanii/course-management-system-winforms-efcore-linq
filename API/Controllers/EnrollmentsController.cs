@@ -2,9 +2,8 @@ namespace API.Controllers;
 
 public sealed record EnrolledStudentResponse(int Id, string FirstName, string LastName);
 
-[ApiController]
 [Route("api/courses/{courseId:int}/students")]
-public sealed class EnrollmentsController(IStudentService students, IUnitOfWork unitOfWork, CourseAccess access) : ControllerBase
+public sealed class EnrollmentsController(IStudentService students, IUnitOfWork unitOfWork, CourseAccess access) : BaseApiController
 {
     [HttpGet]
     [Authorize(Roles = Roles.CourseStaff)]
@@ -27,7 +26,7 @@ public sealed class EnrollmentsController(IStudentService students, IUnitOfWork 
     public async Task<IActionResult> Add([FromRoute] int courseId, [FromRoute] int studentId)
     {
         var result = await access.WriteAsync(() => students.EnrollStudentInCourseAsync(studentId, courseId), HttpContext.RequestAborted);
-        return result.Success ? NoContent() : result.ToProblem(this);
+        return FromResult(result);
     }
 
     [HttpDelete("{studentId:int}")]
@@ -36,6 +35,6 @@ public sealed class EnrollmentsController(IStudentService students, IUnitOfWork 
     public async Task<IActionResult> Delete([FromRoute] int courseId, [FromRoute] int studentId)
     {
         var result = await students.UnenrollStudentFromCourseAsync(studentId, courseId);
-        return result.Success ? NoContent() : result.ToProblem(this);
+        return FromResult(result);
     }
 }

@@ -2,11 +2,10 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace API.Controllers;
 
-[ApiController]
 [Authorize]
 [Route("api/profile")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class ProfileController(ProfileService profiles) : ControllerBase
+public sealed class ProfileController(ProfileService profiles) : BaseApiController
 {
     [HttpGet("me")]
     [ProducesResponseType<ProfileResponse>(StatusCodes.Status200OK)]

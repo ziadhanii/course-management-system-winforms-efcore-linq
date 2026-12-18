@@ -2,10 +2,9 @@ using Mapster;
 
 namespace API.Controllers;
 
-[ApiController]
 [Authorize(Roles = Roles.Student)]
 [Route("api/students/me")]
-public sealed class StudentProfileController(IStudentService students, CourseAccess access, IUnitOfWork unitOfWork, TypeAdapterConfig mapster) : ControllerBase
+public sealed class StudentProfileController(IStudentService students, CourseAccess access, IUnitOfWork unitOfWork, TypeAdapterConfig mapster) : BaseApiController
 {
     [HttpGet]
     [ProducesResponseType<StudentWithCoursesDto>(StatusCodes.Status200OK)]
@@ -15,7 +14,7 @@ public sealed class StudentProfileController(IStudentService students, CourseAcc
         if (await access.GetStudentIdAsync() is not int studentId)
             return Problem(statusCode: StatusCodes.Status404NotFound, detail: "This account is not linked to a student profile.");
         var result = await students.GetStudentWithCoursesAsync(studentId);
-        return result.Success ? Ok(result.Data) : result.ToProblem(this);
+        return FromResult(result);
     }
 
     [HttpGet("courses")]

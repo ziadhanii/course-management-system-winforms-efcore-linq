@@ -1,9 +1,8 @@
 namespace API.Controllers;
 
-[ApiController]
 [Route("api/students")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
-public sealed class StudentsController(IStudentService service, PagedQueries queries) : ControllerBase
+public sealed class StudentsController(IStudentService service, PagedQueries queries) : BaseApiController
 {
     [HttpGet]
     [Authorize(Roles = Roles.Admin)]
@@ -20,7 +19,7 @@ public sealed class StudentsController(IStudentService service, PagedQueries que
     public async Task<ActionResult<StudentDto>> Get([FromRoute] int id)
     {
         var result = await service.GetStudentByIdAsync(id);
-        return result.Success ? Ok(result.Data) : result.ToProblem(this);
+        return FromResult(result);
     }
 
     [HttpPost]
@@ -30,9 +29,7 @@ public sealed class StudentsController(IStudentService service, PagedQueries que
     public async Task<ActionResult<StudentDto>> Add([FromBody] StudentCreateDto request)
     {
         var result = await service.CreateStudentAsync(request);
-        return result.Success
-            ? CreatedAtAction(nameof(Get), new { id = result.Data!.Id }, result.Data)
-            : result.ToProblem(this);
+        return FromResult(result, data => CreatedAtAction(nameof(Get), new { id = data.Id }, data));
     }
 
     [HttpPut("{id:int}")]
@@ -49,7 +46,7 @@ public sealed class StudentsController(IStudentService service, PagedQueries que
             LastName = request.LastName,
             Phone = request.Phone,
         });
-        return result.Success ? NoContent() : result.ToProblem(this);
+        return FromResult(result, _ => NoContent());
     }
 
     [HttpDelete("{id:int}")]
@@ -60,7 +57,7 @@ public sealed class StudentsController(IStudentService service, PagedQueries que
     public async Task<IActionResult> Delete([FromRoute] int id)
     {
         var result = await service.DeleteStudentAsync(id);
-        return result.Success ? NoContent() : result.ToProblem(this);
+        return FromResult(result);
     }
 
     [HttpPut("{id:int}/restore")]
@@ -72,6 +69,6 @@ public sealed class StudentsController(IStudentService service, PagedQueries que
         CancellationToken cancellationToken)
     {
         var result = await restore.RestoreStudentAsync(id, cancellationToken);
-        return result.Success ? NoContent() : result.ToProblem(this);
+        return FromResult(result);
     }
 }

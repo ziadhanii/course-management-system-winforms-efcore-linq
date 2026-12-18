@@ -1,9 +1,8 @@
 namespace API.Controllers;
 
-[ApiController]
 [Route("api/attendance")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
-public sealed class AttendanceController(ICourseSessionService service, PagedQueries queries, CourseAccess access) : ControllerBase
+public sealed class AttendanceController(ICourseSessionService service, PagedQueries queries, CourseAccess access) : BaseApiController
 {
     [HttpGet]
     [Authorize(Roles = Roles.CourseMembers)]
@@ -22,7 +21,7 @@ public sealed class AttendanceController(ICourseSessionService service, PagedQue
     public async Task<ActionResult<AttendanceDto>> Get([FromRoute] int id, CancellationToken cancellationToken)
     {
         var result = await queries.GetAttendanceByIdAsync(await access.AttendanceAsync(), id, cancellationToken);
-        return result.Success ? Ok(result.Data) : result.ToProblem(this);
+        return FromResult(result);
     }
 
     [HttpPost]
@@ -48,9 +47,7 @@ public sealed class AttendanceController(ICourseSessionService service, PagedQue
             Grade = request.Grade,
             Notes = request.Notes,
         });
-        return result.Success
-            ? CreatedAtAction(nameof(Get), new { id = result.Data!.Id }, result.Data)
-            : result.ToProblem(this);
+        return FromResult(result, data => CreatedAtAction(nameof(Get), new { id = data.Id }, data));
     }, cancellationToken);
 
     [HttpPut("{id:int}")]
@@ -70,7 +67,7 @@ public sealed class AttendanceController(ICourseSessionService service, PagedQue
             Grade = request.Grade,
             Notes = request.Notes,
         });
-        return result.Success ? NoContent() : result.ToProblem(this);
+        return FromResult(result, _ => NoContent());
     }, cancellationToken);
 
     [HttpDelete("{id:int}")]
@@ -85,7 +82,7 @@ public sealed class AttendanceController(ICourseSessionService service, PagedQue
             return NotFound();
 
         var result = await service.DeleteAttendanceAsync(id);
-        return result.Success ? NoContent() : result.ToProblem(this);
+        return FromResult(result);
     }, cancellationToken);
 
     [HttpPut("{id:int}/restore")]
@@ -97,6 +94,6 @@ public sealed class AttendanceController(ICourseSessionService service, PagedQue
         CancellationToken cancellationToken)
     {
         var result = await restore.RestoreAttendanceAsync(id, cancellationToken);
-        return result.Success ? NoContent() : result.ToProblem(this);
+        return FromResult(result);
     }
 }
