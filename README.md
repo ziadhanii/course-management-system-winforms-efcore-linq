@@ -70,3 +70,14 @@ dotnet test API.Tests/API.Tests.csproj
 ```
 
 The tests use a temporary in-memory SQLite database through the shared EF Core model. They cover CRUD for each resource, list paging, filters, validation, missing resources, and relationship conflicts. The application itself still uses SQL Server.
+
+### Create a new SQL Server database
+
+The initial migration includes the existing schema and sample records from the EF Core model. To initialize a **new, empty database**, configure the connection string for that database and run these commands from the repository root:
+
+```sh
+dotnet tool install --global dotnet-ef --version 10.0.5
+dotnet ef database update --project DataAccess --startup-project API --context AppDbContext -- --environment Development
+```
+
+Do not apply the initial migration to a database that already has the course-management tables but no matching migration history. Back it up and reconcile its schema and migration history first. The API and WinForms can use an already-initialized database without applying this migration again.
