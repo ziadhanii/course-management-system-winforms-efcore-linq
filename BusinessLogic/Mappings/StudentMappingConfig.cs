@@ -1,8 +1,3 @@
-using BusinessLogic.DTOs.Course;
-using BusinessLogic.DTOs.Student;
-using DataAccess.Entities;
-using Mapster;
-
 namespace BusinessLogic.Mappings;
 
 public class StudentMappingConfig : IRegister

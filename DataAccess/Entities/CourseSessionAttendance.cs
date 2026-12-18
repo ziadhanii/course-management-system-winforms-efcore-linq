@@ -1,5 +1,3 @@
-using DataAccess.Interfaces;
-
 namespace DataAccess.Entities;
 
 public class CourseSessionAttendance : ISoftDeletable

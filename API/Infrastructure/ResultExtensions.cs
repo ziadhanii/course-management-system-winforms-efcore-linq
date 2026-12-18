@@ -1,6 +1,3 @@
-using BusinessLogic.DTOs;
-using Microsoft.AspNetCore.Mvc;
-
 namespace API.Infrastructure;
 
 internal static class ResultExtensions

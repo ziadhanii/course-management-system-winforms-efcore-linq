@@ -1,8 +1,3 @@
-using System.Security.Claims;
-using DataAccess.Interfaces;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-
 namespace API.Auth;
 
 public sealed class ProfileService(UserManager<AppUser> users, IUnitOfWork unitOfWork, CourseAccess access)

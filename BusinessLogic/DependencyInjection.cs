@@ -1,11 +1,8 @@
-using BusinessLogic.Interfaces;
 using BusinessLogic.Mappings;
 using BusinessLogic.Services;
 using BusinessLogic.Validators;
 using DataAccess.Context;
-using DataAccess.Interfaces;
 using DataAccess.Repositories;
-using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

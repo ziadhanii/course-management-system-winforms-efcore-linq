@@ -1,6 +1,3 @@
-using BusinessLogic.DTOs.Course;
-using FluentValidation;
-
 namespace BusinessLogic.Validators;
 
 public class CourseUpdateValidator : AbstractValidator<CourseUpdateDto>

@@ -1,7 +1,3 @@
-using DataAccess.Entities;
-using DataAccess.Interfaces;
-using Microsoft.EntityFrameworkCore;
-
 namespace DataAccess.Context;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)

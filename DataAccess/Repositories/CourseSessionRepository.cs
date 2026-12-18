@@ -1,8 +1,3 @@
-using DataAccess.Context;
-using DataAccess.Entities;
-using DataAccess.Interfaces;
-using Microsoft.EntityFrameworkCore;
-
 namespace DataAccess.Repositories;
 
 public class CourseSessionRepository : GenericRepository<CourseSession>, ICourseSessionRepository

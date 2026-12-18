@@ -1,12 +1,3 @@
-using BusinessLogic.DTOs;
-using BusinessLogic.DTOs.Course;
-using BusinessLogic.DTOs.Student;
-using BusinessLogic.Interfaces;
-using DataAccess.Entities;
-using DataAccess.Interfaces;
-using FluentValidation;
-using MapsterMapper;
-
 namespace BusinessLogic.Services;
 
 public class StudentService(

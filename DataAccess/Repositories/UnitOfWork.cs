@@ -1,6 +1,3 @@
-using DataAccess.Context;
-using DataAccess.Interfaces;
-
 namespace DataAccess.Repositories;
 
 public class UnitOfWork : IUnitOfWork

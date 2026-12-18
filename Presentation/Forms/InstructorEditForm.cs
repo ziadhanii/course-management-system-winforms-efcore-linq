@@ -1,9 +1,3 @@
-using BusinessLogic.DTOs;
-using BusinessLogic.DTOs.Department;
-using BusinessLogic.DTOs.Instructor;
-using BusinessLogic.Interfaces;
-using Presentation.Helpers;
-
 namespace Presentation.Forms;
 
 public partial class InstructorEditForm : Form

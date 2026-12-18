@@ -1,7 +1,4 @@
 using System.Linq.Expressions;
-using DataAccess.Context;
-using DataAccess.Interfaces;
-using Microsoft.EntityFrameworkCore;
 
 namespace DataAccess.Repositories;
 

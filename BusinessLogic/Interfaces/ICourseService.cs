@@ -1,6 +1,3 @@
-using BusinessLogic.DTOs;
-using BusinessLogic.DTOs.Course;
-
 namespace BusinessLogic.Interfaces;
 
 public interface ICourseService

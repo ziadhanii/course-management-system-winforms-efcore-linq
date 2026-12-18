@@ -1,10 +1,3 @@
-using BusinessLogic.DTOs;
-using BusinessLogic.DTOs.Course;
-using BusinessLogic.DTOs.CourseSession;
-using BusinessLogic.DTOs.Instructor;
-using BusinessLogic.Interfaces;
-using Presentation.Helpers;
-
 namespace Presentation.Forms;
 
 public partial class CourseSessionEditForm : Form

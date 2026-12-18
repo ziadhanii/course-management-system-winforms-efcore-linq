@@ -1,5 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
-
 namespace Presentation.Forms;
 
 public partial class MainForm : Form

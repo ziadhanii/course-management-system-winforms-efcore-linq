@@ -1,4 +1,3 @@
-using BusinessLogic.DTOs;
 using BusinessLogic.DTOs.CourseSession;
 
 namespace BusinessLogic.Interfaces;

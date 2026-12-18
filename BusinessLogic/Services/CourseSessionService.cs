@@ -1,8 +1,4 @@
-using BusinessLogic.DTOs;
 using BusinessLogic.DTOs.CourseSession;
-using BusinessLogic.Interfaces;
-using DataAccess.Entities;
-using DataAccess.Interfaces;
 
 namespace BusinessLogic.Services;
 

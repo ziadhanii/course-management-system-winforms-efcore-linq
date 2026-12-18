@@ -1,6 +1,3 @@
-using BusinessLogic.DTOs;
-using BusinessLogic.DTOs.Department;
-
 namespace BusinessLogic.Interfaces;
 
 public interface IDepartmentService

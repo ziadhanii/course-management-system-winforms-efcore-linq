@@ -1,5 +1,3 @@
-using BusinessLogic.DTOs.Course;
-
 namespace BusinessLogic.DTOs.Student;
 
 public class StudentWithCoursesDto : StudentDto

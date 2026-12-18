@@ -1,6 +1,3 @@
-using BusinessLogic.DTOs.Student;
-using FluentValidation;
-
 namespace BusinessLogic.Validators;
 
 public class StudentCreateValidator : AbstractValidator<StudentCreateDto>

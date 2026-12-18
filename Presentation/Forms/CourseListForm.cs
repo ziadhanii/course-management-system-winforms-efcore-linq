@@ -1,8 +1,3 @@
-using BusinessLogic.DTOs.Course;
-using BusinessLogic.Interfaces;
-using Microsoft.Extensions.DependencyInjection;
-using Presentation.Helpers;
-
 namespace Presentation.Forms;
 
 public partial class CourseListForm : Form

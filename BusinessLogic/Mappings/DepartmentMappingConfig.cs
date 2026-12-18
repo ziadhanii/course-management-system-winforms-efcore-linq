@@ -1,7 +1,3 @@
-using BusinessLogic.DTOs.Department;
-using DataAccess.Entities;
-using Mapster;
-
 namespace BusinessLogic.Mappings;
 
 public class DepartmentMappingConfig : IRegister

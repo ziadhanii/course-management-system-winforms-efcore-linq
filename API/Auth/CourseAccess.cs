@@ -1,9 +1,6 @@
 using System.Data;
 using DataAccess.Context;
 using DataAccess.Entities;
-using DataAccess.Interfaces;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 
 namespace API.Auth;
 

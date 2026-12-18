@@ -1,8 +1,3 @@
-using BusinessLogic.DTOs.Department;
-using BusinessLogic.Interfaces;
-using Microsoft.Extensions.DependencyInjection;
-using Presentation.Helpers;
-
 namespace Presentation.Forms;
 
 public partial class DepartmentListForm : Form

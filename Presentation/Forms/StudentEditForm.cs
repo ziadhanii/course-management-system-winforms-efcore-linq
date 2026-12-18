@@ -1,8 +1,3 @@
-using BusinessLogic.DTOs;
-using BusinessLogic.DTOs.Student;
-using BusinessLogic.Interfaces;
-using Presentation.Helpers;
-
 namespace Presentation.Forms;
 
 public partial class StudentEditForm : Form

@@ -1,15 +1,8 @@
 using System.Linq.Expressions;
-using API.Contracts;
-using BusinessLogic.DTOs;
-using BusinessLogic.DTOs.Course;
-using BusinessLogic.DTOs.CourseSession;
 using BusinessLogic.DTOs.Department;
 using BusinessLogic.DTOs.Instructor;
-using BusinessLogic.DTOs.Student;
 using DataAccess.Entities;
-using DataAccess.Interfaces;
 using Mapster;
-using Microsoft.EntityFrameworkCore;
 
 namespace API.Infrastructure;
 

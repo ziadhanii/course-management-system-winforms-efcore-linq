@@ -1,12 +1,3 @@
-using API.Auth;
-using API.Contracts;
-using API.Infrastructure;
-using BusinessLogic.Interfaces;
-using DataAccess.Interfaces;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-
 namespace API.Controllers;
 
 public sealed record EnrolledStudentResponse(int Id, string FirstName, string LastName);

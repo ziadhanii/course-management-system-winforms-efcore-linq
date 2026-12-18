@@ -1,10 +1,4 @@
-using API.Auth;
-using API.Contracts;
-using API.Infrastructure;
 using BusinessLogic.DTOs.Department;
-using BusinessLogic.Interfaces;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 

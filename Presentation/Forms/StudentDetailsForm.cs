@@ -1,9 +1,3 @@
-using BusinessLogic.DTOs.Course;
-using BusinessLogic.DTOs.Student;
-using BusinessLogic.Interfaces;
-using Microsoft.Extensions.DependencyInjection;
-using Presentation.Helpers;
-
 namespace Presentation.Forms;
 
 public partial class StudentDetailsForm : Form

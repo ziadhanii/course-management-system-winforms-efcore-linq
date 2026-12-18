@@ -1,9 +1,6 @@
 using System.Data;
 using System.Linq.Expressions;
-using BusinessLogic.DTOs;
 using DataAccess.Context;
-using DataAccess.Interfaces;
-using Microsoft.EntityFrameworkCore;
 
 namespace API.Infrastructure;
 

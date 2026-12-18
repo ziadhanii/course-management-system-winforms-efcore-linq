@@ -1,6 +1,3 @@
-using BusinessLogic.DTOs;
-using BusinessLogic.DTOs.Student;
-
 namespace BusinessLogic.Interfaces;
 
 public interface IStudentService

@@ -1,14 +1,4 @@
-using API.Auth;
-using API.Infrastructure;
-using API.Contracts;
-using BusinessLogic.DTOs.Course;
-using DataAccess.Interfaces;
 using Mapster;
-using Microsoft.EntityFrameworkCore;
-using BusinessLogic.DTOs.Student;
-using BusinessLogic.Interfaces;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 

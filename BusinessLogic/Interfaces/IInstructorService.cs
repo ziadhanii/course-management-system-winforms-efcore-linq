@@ -1,6 +1,3 @@
-using BusinessLogic.DTOs;
-using BusinessLogic.DTOs.Instructor;
-
 namespace BusinessLogic.Interfaces;
 
 public interface IInstructorService

@@ -1,11 +1,3 @@
-using BusinessLogic.DTOs;
-using BusinessLogic.DTOs.Department;
-using BusinessLogic.Interfaces;
-using DataAccess.Entities;
-using DataAccess.Interfaces;
-using FluentValidation;
-using MapsterMapper;
-
 namespace BusinessLogic.Services;
 
 public class DepartmentService(

@@ -1,5 +1,3 @@
-using DataAccess.Entities;
-
 namespace DataAccess.Interfaces;
 
 public interface ICourseSessionAttendanceRepository : IGenericRepository<CourseSessionAttendance>
