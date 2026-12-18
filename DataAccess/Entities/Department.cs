@@ -1,7 +1,10 @@
+using DataAccess.Interfaces;
+
 namespace DataAccess.Entities;
 
-public class Department
+public class Department : ISoftDeletable
 {
+    public bool IsDeleted { get; set; }
     public int Id { get; set; }
     public int? ManagerId { get; set; }
     public string Name { get; set; } = string.Empty;

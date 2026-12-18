@@ -1,7 +1,10 @@
+using DataAccess.Interfaces;
+
 namespace DataAccess.Entities;
 
-public class Instructor
+public class Instructor : ISoftDeletable
 {
+    public bool IsDeleted { get; set; }
     public int Id { get; set; }
     public int DepartmentId { get; set; }
     public string FirstName { get; set; } = string.Empty;

@@ -143,6 +143,10 @@ public class CourseSessionService(
             if (!instructorExists)
                 return Result<CourseSessionDto>.ValidationFailure(["Selected instructor does not exist"]);
 
+            if (session.CourseId != dto.CourseId &&
+                await unitOfWork.CourseSessionAttendances.AnyAsync(x => x.CourseSessionId == session.Id))
+                return Result<CourseSessionDto>.FailureResult("Cannot move a session with attendance records");
+
             session.CourseId = dto.CourseId;
             session.InstructorId = dto.InstructorId;
             session.Date = dto.Date;
@@ -218,6 +222,11 @@ public class CourseSessionService(
             var studentExists = await unitOfWork.Students.AnyAsync(s => s.Id == dto.StudentId);
             if (!studentExists)
                 return Result<AttendanceDto>.ValidationFailure(["Selected student does not exist"]);
+
+            var enrolled = await unitOfWork.CourseSessions.AnyAsync(s => s.Id == dto.CourseSessionId &&
+                s.Course.CourseStudents.Any(x => x.StudentId == dto.StudentId));
+            if (!enrolled)
+                return Result<AttendanceDto>.ValidationFailure(["This student is not enrolled in the session's course"]);
 
             var alreadyExists = await unitOfWork.CourseSessionAttendances
                 .AnyAsync(a => a.CourseSessionId == dto.CourseSessionId && a.StudentId == dto.StudentId);

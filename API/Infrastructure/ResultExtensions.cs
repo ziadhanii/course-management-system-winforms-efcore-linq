@@ -9,7 +9,7 @@ internal static class ResultExtensions
     private static readonly HashSet<string> NotFoundMessages =
     [
         "Course not found", "Session not found", "Department not found", "Instructor not found",
-        "Student not found", "Attendance record not found", "Student is not enrolled in this course"
+        "Student not found", "Attendance record not found", "Record not found", "Student is not enrolled in this course"
     ];
 
     private static readonly HashSet<string> ConflictMessages =
@@ -18,7 +18,9 @@ internal static class ResultExtensions
         "Cannot delete department with assigned instructors", "Cannot delete department with assigned courses",
         "Cannot delete instructor assigned to courses", "Cannot delete instructor who is a department manager",
         "Cannot delete student with active course enrollments", "Cannot delete session with attendance records",
-        "Student is already enrolled in this course"
+        "Student is already enrolled in this course", "Cannot delete student with attendance records",
+        "Cannot delete instructor with course sessions", "Cannot move a session with attendance records",
+        "Cannot restore while a required record is deleted or an active record already exists"
     ];
 
     private const string DuplicateAttendance = "Attendance record already exists for this student";

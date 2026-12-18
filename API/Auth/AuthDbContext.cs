@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,15 @@ namespace API.Auth;
 
 public sealed class AppUser : IdentityUser
 {
+    [MaxLength(100)]
+    public string FirstName { get; set; } = string.Empty;
+
+    [MaxLength(100)]
+    public string LastName { get; set; } = string.Empty;
+
+    [MaxLength(254)]
+    public string? ContactEmail { get; set; }
+
     public int? InstructorId { get; set; }
     public int? StudentId { get; set; }
 }
@@ -13,6 +23,8 @@ public sealed class AppUser : IdentityUser
 public sealed class RefreshToken
 {
     public required string Hash { get; init; }
+    [MaxLength(128)]
+    public string? SecurityStamp { get; init; }
     public required string UserId { get; init; }
     public AppUser User { get; init; } = null!;
     public DateTimeOffset ExpiresAt { get; init; }

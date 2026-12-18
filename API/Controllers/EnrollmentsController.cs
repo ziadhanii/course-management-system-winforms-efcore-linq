@@ -35,7 +35,7 @@ public sealed class EnrollmentsController(IStudentService students, IUnitOfWork 
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Add([FromRoute] int courseId, [FromRoute] int studentId)
     {
-        var result = await students.EnrollStudentInCourseAsync(studentId, courseId);
+        var result = await access.WriteAsync(() => students.EnrollStudentInCourseAsync(studentId, courseId), HttpContext.RequestAborted);
         return result.Success ? NoContent() : result.ToProblem(this);
     }
 

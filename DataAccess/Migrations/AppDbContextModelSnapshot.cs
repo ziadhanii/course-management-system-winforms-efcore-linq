@@ -17,7 +17,7 @@ namespace DataAccess.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.5")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -39,6 +39,12 @@ namespace DataAccess.Migrations
                     b.Property<int>("InstructorId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsDeleted")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -59,6 +65,7 @@ namespace DataAccess.Migrations
                             DepartmentId = 1,
                             Duration = 40,
                             InstructorId = 1,
+                            IsDeleted = false,
                             Name = "Introduction to Programming"
                         },
                         new
@@ -67,6 +74,7 @@ namespace DataAccess.Migrations
                             DepartmentId = 1,
                             Duration = 45,
                             InstructorId = 1,
+                            IsDeleted = false,
                             Name = "Data Structures"
                         },
                         new
@@ -75,6 +83,7 @@ namespace DataAccess.Migrations
                             DepartmentId = 1,
                             Duration = 50,
                             InstructorId = 2,
+                            IsDeleted = false,
                             Name = "Database Systems"
                         },
                         new
@@ -83,6 +92,7 @@ namespace DataAccess.Migrations
                             DepartmentId = 1,
                             Duration = 60,
                             InstructorId = 2,
+                            IsDeleted = false,
                             Name = "Web Development"
                         },
                         new
@@ -91,6 +101,7 @@ namespace DataAccess.Migrations
                             DepartmentId = 2,
                             Duration = 40,
                             InstructorId = 3,
+                            IsDeleted = false,
                             Name = "Calculus I"
                         },
                         new
@@ -99,6 +110,7 @@ namespace DataAccess.Migrations
                             DepartmentId = 2,
                             Duration = 35,
                             InstructorId = 3,
+                            IsDeleted = false,
                             Name = "Linear Algebra"
                         },
                         new
@@ -107,6 +119,7 @@ namespace DataAccess.Migrations
                             DepartmentId = 3,
                             Duration = 45,
                             InstructorId = 4,
+                            IsDeleted = false,
                             Name = "Classical Mechanics"
                         },
                         new
@@ -115,6 +128,7 @@ namespace DataAccess.Migrations
                             DepartmentId = 4,
                             Duration = 50,
                             InstructorId = 5,
+                            IsDeleted = false,
                             Name = "Business Management"
                         });
                 });
@@ -136,6 +150,12 @@ namespace DataAccess.Migrations
                     b.Property<int>("InstructorId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsDeleted")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -156,6 +176,7 @@ namespace DataAccess.Migrations
                             CourseId = 1,
                             Date = new DateTime(2026, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             InstructorId = 1,
+                            IsDeleted = false,
                             Title = "Variables and Data Types"
                         },
                         new
@@ -164,6 +185,7 @@ namespace DataAccess.Migrations
                             CourseId = 1,
                             Date = new DateTime(2026, 1, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             InstructorId = 1,
+                            IsDeleted = false,
                             Title = "Control Structures"
                         },
                         new
@@ -172,6 +194,7 @@ namespace DataAccess.Migrations
                             CourseId = 1,
                             Date = new DateTime(2026, 1, 24, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             InstructorId = 1,
+                            IsDeleted = false,
                             Title = "Functions and Methods"
                         },
                         new
@@ -180,6 +203,7 @@ namespace DataAccess.Migrations
                             CourseId = 2,
                             Date = new DateTime(2026, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             InstructorId = 1,
+                            IsDeleted = false,
                             Title = "Arrays and Lists"
                         },
                         new
@@ -188,6 +212,7 @@ namespace DataAccess.Migrations
                             CourseId = 2,
                             Date = new DateTime(2026, 1, 19, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             InstructorId = 1,
+                            IsDeleted = false,
                             Title = "Stacks and Queues"
                         },
                         new
@@ -196,6 +221,7 @@ namespace DataAccess.Migrations
                             CourseId = 3,
                             Date = new DateTime(2026, 1, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             InstructorId = 2,
+                            IsDeleted = false,
                             Title = "Introduction to SQL"
                         },
                         new
@@ -204,6 +230,7 @@ namespace DataAccess.Migrations
                             CourseId = 3,
                             Date = new DateTime(2026, 1, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             InstructorId = 2,
+                            IsDeleted = false,
                             Title = "Database Design"
                         },
                         new
@@ -212,6 +239,7 @@ namespace DataAccess.Migrations
                             CourseId = 4,
                             Date = new DateTime(2026, 1, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             InstructorId = 2,
+                            IsDeleted = false,
                             Title = "HTML & CSS Basics"
                         },
                         new
@@ -220,6 +248,7 @@ namespace DataAccess.Migrations
                             CourseId = 4,
                             Date = new DateTime(2026, 1, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             InstructorId = 2,
+                            IsDeleted = false,
                             Title = "JavaScript Fundamentals"
                         },
                         new
@@ -228,6 +257,7 @@ namespace DataAccess.Migrations
                             CourseId = 5,
                             Date = new DateTime(2026, 1, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             InstructorId = 3,
+                            IsDeleted = false,
                             Title = "Limits and Continuity"
                         },
                         new
@@ -236,6 +266,7 @@ namespace DataAccess.Migrations
                             CourseId = 5,
                             Date = new DateTime(2026, 1, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             InstructorId = 3,
+                            IsDeleted = false,
                             Title = "Derivatives"
                         });
                 });
@@ -253,6 +284,12 @@ namespace DataAccess.Migrations
 
                     b.Property<int?>("Grade")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("Notes")
                         .HasMaxLength(500)
@@ -275,6 +312,7 @@ namespace DataAccess.Migrations
                             Id = 1,
                             CourseSessionId = 1,
                             Grade = 85,
+                            IsDeleted = false,
                             Notes = "Good participation",
                             StudentId = 1
                         },
@@ -283,6 +321,7 @@ namespace DataAccess.Migrations
                             Id = 2,
                             CourseSessionId = 1,
                             Grade = 90,
+                            IsDeleted = false,
                             Notes = "Excellent work",
                             StudentId = 2
                         },
@@ -291,6 +330,7 @@ namespace DataAccess.Migrations
                             Id = 3,
                             CourseSessionId = 1,
                             Grade = 78,
+                            IsDeleted = false,
                             StudentId = 3
                         },
                         new
@@ -298,6 +338,7 @@ namespace DataAccess.Migrations
                             Id = 4,
                             CourseSessionId = 1,
                             Grade = 82,
+                            IsDeleted = false,
                             Notes = "Needs improvement in practice",
                             StudentId = 4
                         },
@@ -306,6 +347,7 @@ namespace DataAccess.Migrations
                             Id = 5,
                             CourseSessionId = 2,
                             Grade = 88,
+                            IsDeleted = false,
                             StudentId = 1
                         },
                         new
@@ -313,6 +355,7 @@ namespace DataAccess.Migrations
                             Id = 6,
                             CourseSessionId = 2,
                             Grade = 92,
+                            IsDeleted = false,
                             Notes = "Outstanding performance",
                             StudentId = 2
                         },
@@ -321,6 +364,7 @@ namespace DataAccess.Migrations
                             Id = 7,
                             CourseSessionId = 2,
                             Grade = 75,
+                            IsDeleted = false,
                             Notes = "Absent for first half",
                             StudentId = 3
                         },
@@ -329,6 +373,7 @@ namespace DataAccess.Migrations
                             Id = 8,
                             CourseSessionId = 4,
                             Grade = 80,
+                            IsDeleted = false,
                             StudentId = 1
                         },
                         new
@@ -336,6 +381,7 @@ namespace DataAccess.Migrations
                             Id = 9,
                             CourseSessionId = 4,
                             Grade = 87,
+                            IsDeleted = false,
                             Notes = "Good understanding",
                             StudentId = 2
                         },
@@ -344,6 +390,7 @@ namespace DataAccess.Migrations
                             Id = 10,
                             CourseSessionId = 4,
                             Grade = 91,
+                            IsDeleted = false,
                             Notes = "Excellent problem solving",
                             StudentId = 5
                         },
@@ -352,6 +399,7 @@ namespace DataAccess.Migrations
                             Id = 11,
                             CourseSessionId = 6,
                             Grade = 85,
+                            IsDeleted = false,
                             StudentId = 3
                         },
                         new
@@ -359,6 +407,7 @@ namespace DataAccess.Migrations
                             Id = 12,
                             CourseSessionId = 6,
                             Grade = 79,
+                            IsDeleted = false,
                             StudentId = 4
                         },
                         new
@@ -366,6 +415,7 @@ namespace DataAccess.Migrations
                             Id = 13,
                             CourseSessionId = 6,
                             Grade = 88,
+                            IsDeleted = false,
                             Notes = "Very engaged",
                             StudentId = 6
                         },
@@ -374,6 +424,7 @@ namespace DataAccess.Migrations
                             Id = 14,
                             CourseSessionId = 10,
                             Grade = 95,
+                            IsDeleted = false,
                             Notes = "Top performer",
                             StudentId = 2
                         },
@@ -382,6 +433,7 @@ namespace DataAccess.Migrations
                             Id = 15,
                             CourseSessionId = 10,
                             Grade = 72,
+                            IsDeleted = false,
                             Notes = "Needs more practice",
                             StudentId = 8
                         },
@@ -390,6 +442,7 @@ namespace DataAccess.Migrations
                             Id = 16,
                             CourseSessionId = 10,
                             Grade = 83,
+                            IsDeleted = false,
                             StudentId = 9
                         });
                 });
@@ -402,6 +455,12 @@ namespace DataAccess.Migrations
                     b.Property<int>("StudentId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsDeleted")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.HasKey("CourseId", "StudentId");
 
                     b.HasIndex("StudentId");
@@ -412,122 +471,146 @@ namespace DataAccess.Migrations
                         new
                         {
                             CourseId = 1,
-                            StudentId = 1
+                            StudentId = 1,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 1,
-                            StudentId = 2
+                            StudentId = 2,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 1,
-                            StudentId = 3
+                            StudentId = 3,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 1,
-                            StudentId = 4
+                            StudentId = 4,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 2,
-                            StudentId = 1
+                            StudentId = 1,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 2,
-                            StudentId = 2
+                            StudentId = 2,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 2,
-                            StudentId = 5
+                            StudentId = 5,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 3,
-                            StudentId = 3
+                            StudentId = 3,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 3,
-                            StudentId = 4
+                            StudentId = 4,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 3,
-                            StudentId = 6
+                            StudentId = 6,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 4,
-                            StudentId = 1
+                            StudentId = 1,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 4,
-                            StudentId = 5
+                            StudentId = 5,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 4,
-                            StudentId = 7
+                            StudentId = 7,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 5,
-                            StudentId = 2
+                            StudentId = 2,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 5,
-                            StudentId = 8
+                            StudentId = 8,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 5,
-                            StudentId = 9
+                            StudentId = 9,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 6,
-                            StudentId = 8
+                            StudentId = 8,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 6,
-                            StudentId = 9
+                            StudentId = 9,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 6,
-                            StudentId = 10
+                            StudentId = 10,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 7,
-                            StudentId = 6
+                            StudentId = 6,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 7,
-                            StudentId = 10
+                            StudentId = 10,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 8,
-                            StudentId = 7
+                            StudentId = 7,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 8,
-                            StudentId = 9
+                            StudentId = 9,
+                            IsDeleted = false
                         },
                         new
                         {
                             CourseId = 8,
-                            StudentId = 10
+                            StudentId = 10,
+                            IsDeleted = false
                         });
                 });
 
@@ -538,6 +621,12 @@ namespace DataAccess.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsDeleted")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("Location")
                         .IsRequired()
@@ -562,24 +651,28 @@ namespace DataAccess.Migrations
                         new
                         {
                             Id = 1,
+                            IsDeleted = false,
                             Location = "Building A - Floor 1",
                             Name = "Computer Science"
                         },
                         new
                         {
                             Id = 2,
+                            IsDeleted = false,
                             Location = "Building A - Floor 2",
                             Name = "Mathematics"
                         },
                         new
                         {
                             Id = 3,
+                            IsDeleted = false,
                             Location = "Building B - Floor 1",
                             Name = "Physics"
                         },
                         new
                         {
                             Id = 4,
+                            IsDeleted = false,
                             Location = "Building C - Floor 1",
                             Name = "Business Administration"
                         });
@@ -600,6 +693,12 @@ namespace DataAccess.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsDeleted")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -623,6 +722,7 @@ namespace DataAccess.Migrations
                             Id = 1,
                             DepartmentId = 1,
                             FirstName = "Ziad",
+                            IsDeleted = false,
                             LastName = "Hany",
                             Phone = "01554530991"
                         },
@@ -631,6 +731,7 @@ namespace DataAccess.Migrations
                             Id = 2,
                             DepartmentId = 1,
                             FirstName = "Nour",
+                            IsDeleted = false,
                             LastName = "Mohammed",
                             Phone = "01123456789"
                         },
@@ -639,6 +740,7 @@ namespace DataAccess.Migrations
                             Id = 3,
                             DepartmentId = 2,
                             FirstName = "Sara",
+                            IsDeleted = false,
                             LastName = "Ibrahim",
                             Phone = "01234567890"
                         },
@@ -647,6 +749,7 @@ namespace DataAccess.Migrations
                             Id = 4,
                             DepartmentId = 3,
                             FirstName = "Fatma",
+                            IsDeleted = false,
                             LastName = "Mahmoud",
                             Phone = "01098765432"
                         },
@@ -655,6 +758,7 @@ namespace DataAccess.Migrations
                             Id = 5,
                             DepartmentId = 4,
                             FirstName = "Khaled",
+                            IsDeleted = false,
                             LastName = "Omar",
                             Phone = "01187654321"
                         });
@@ -672,6 +776,12 @@ namespace DataAccess.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsDeleted")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -692,6 +802,7 @@ namespace DataAccess.Migrations
                         {
                             Id = 1,
                             FirstName = "Ziad",
+                            IsDeleted = false,
                             LastName = "Hany",
                             Phone = "01554530991"
                         },
@@ -699,6 +810,7 @@ namespace DataAccess.Migrations
                         {
                             Id = 2,
                             FirstName = "Nour",
+                            IsDeleted = false,
                             LastName = "Mohamed",
                             Phone = "01022222222"
                         },
@@ -706,6 +818,7 @@ namespace DataAccess.Migrations
                         {
                             Id = 3,
                             FirstName = "Omar",
+                            IsDeleted = false,
                             LastName = "Khaled",
                             Phone = "01033333333"
                         },
@@ -713,6 +826,7 @@ namespace DataAccess.Migrations
                         {
                             Id = 4,
                             FirstName = "Laila",
+                            IsDeleted = false,
                             LastName = "Hassan",
                             Phone = "01044444444"
                         },
@@ -720,6 +834,7 @@ namespace DataAccess.Migrations
                         {
                             Id = 5,
                             FirstName = "Amr",
+                            IsDeleted = false,
                             LastName = "Samir",
                             Phone = "01055555555"
                         },
@@ -727,6 +842,7 @@ namespace DataAccess.Migrations
                         {
                             Id = 6,
                             FirstName = "Hana",
+                            IsDeleted = false,
                             LastName = "Tarek",
                             Phone = "01066666666"
                         },
@@ -734,6 +850,7 @@ namespace DataAccess.Migrations
                         {
                             Id = 7,
                             FirstName = "Kareem",
+                            IsDeleted = false,
                             LastName = "Adel",
                             Phone = "01077777777"
                         },
@@ -741,6 +858,7 @@ namespace DataAccess.Migrations
                         {
                             Id = 8,
                             FirstName = "Mariam",
+                            IsDeleted = false,
                             LastName = "Fathy",
                             Phone = "01088888888"
                         },
@@ -748,6 +866,7 @@ namespace DataAccess.Migrations
                         {
                             Id = 9,
                             FirstName = "Ali",
+                            IsDeleted = false,
                             LastName = "Mostafa",
                             Phone = "01099999999"
                         },
@@ -755,6 +874,7 @@ namespace DataAccess.Migrations
                         {
                             Id = 10,
                             FirstName = "Salma",
+                            IsDeleted = false,
                             LastName = "Yasser",
                             Phone = "01100000000"
                         });
@@ -803,7 +923,7 @@ namespace DataAccess.Migrations
                     b.HasOne("DataAccess.Entities.CourseSession", "CourseSession")
                         .WithMany("CourseSessionAttendances")
                         .HasForeignKey("CourseSessionId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("DataAccess.Entities.Student", "Student")
@@ -841,7 +961,7 @@ namespace DataAccess.Migrations
                     b.HasOne("DataAccess.Entities.Instructor", "Manager")
                         .WithMany()
                         .HasForeignKey("ManagerId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.ClientNoAction);
 
                     b.Navigation("Manager");
                 });

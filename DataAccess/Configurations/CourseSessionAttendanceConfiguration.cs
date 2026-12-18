@@ -16,7 +16,7 @@ public class CourseSessionAttendanceConfiguration : IEntityTypeConfiguration<Cou
         builder.HasOne(csa => csa.CourseSession)
             .WithMany(cs => cs.CourseSessionAttendances)
             .HasForeignKey(csa => csa.CourseSessionId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(csa => csa.Student)
             .WithMany(s => s.CourseSessionAttendances)

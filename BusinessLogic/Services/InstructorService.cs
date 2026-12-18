@@ -140,6 +140,9 @@ public class InstructorService(
             if (isManager)
                 return Result.FailureResult("Cannot delete instructor who is a department manager");
 
+            if (await unitOfWork.CourseSessions.AnyAsync(x => x.InstructorId == id))
+                return Result.FailureResult("Cannot delete instructor with course sessions");
+
             unitOfWork.Instructors.Remove(instructor);
             await unitOfWork.SaveChangesAsync();
 

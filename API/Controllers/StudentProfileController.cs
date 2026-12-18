@@ -42,22 +42,4 @@ public sealed class StudentProfileController(IStudentService students, CourseAcc
             .OrderBy(x => x.Id).ProjectToType<CourseDto>(mapster);
         return Ok(await PagedQueries.ReadPageAsync(courses, paging, cancellationToken));
     }
-
-    [HttpPut]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Update([FromBody] StudentCreateDto request)
-    {
-        if (await access.GetStudentIdAsync() is not int studentId)
-            return Problem(statusCode: StatusCodes.Status404NotFound, detail: "This account is not linked to a student profile.");
-        var result = await students.UpdateStudentAsync(new StudentUpdateDto
-        {
-            Id = studentId,
-            FirstName = request.FirstName,
-            LastName = request.LastName,
-            Phone = request.Phone
-        });
-        return result.Success ? NoContent() : result.ToProblem(this);
-    }
 }

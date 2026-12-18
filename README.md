@@ -96,7 +96,7 @@ dotnet ef database update --project API --startup-project API --context AuthDbCo
 - `POST /api/auth/register` creates a Student account. It cannot assign roles or claim a student record. `POST /api/auth/login` returns a 15-minute access token and a 14-day refresh token. `GET /api/auth/me` returns the signed-in account and its roles.
 - Use Swagger **Authorize** to paste the access token. `POST /api/auth/refresh` rotates the refresh token; the old token cannot be used again. `POST /api/auth/revoke-refresh-token` invalidates the submitted refresh token. Revoking a refresh token does not invalidate an already issued access token before its expiry.
 - **Public**: list and read the course catalog and departments. **Admin**: all underlying CRUD and enrollment management. **Instructor**: assigned sessions and their attendance, plus the roster of assigned courses (no phone numbers). Instructors cannot reassign a session to someone else, move recorded attendance to another course, or mark attendance for students not enrolled in the course.
-- **Student**: `GET/PUT /api/students/me` for the linked profile, `GET /api/students/me/courses` for enrolled courses, session reads limited to enrolled courses, and attendance reads limited to their own rows. Records outside a user's scope are returned as `404`; endpoints outside their role return `403`.
+- **Student**: `GET /api/students/me` for the linked domain record, `GET /api/students/me/courses` for enrolled courses, session reads limited to enrolled courses, and attendance reads limited to their own rows. Records outside a user's scope are returned as `404`; endpoints outside their role return `403`.
 - The course roster is `GET /api/courses/{courseId}/students`. Only admins can `PUT` or `DELETE /api/courses/{courseId}/students/{studentId}` to add or remove enrollments.
 
 Provision privileged accounts only from a trusted terminal. These commands prompt for a password without echoing it. There are no default accounts or passwords.
@@ -111,3 +111,15 @@ A self-registered account can log in immediately, but has no access to existing 
 ```sh
 dotnet run --project API -- link-student '<verified-account-id>' '<student-id>'
 ```
+
+### Account profiles
+
+Every role can read and edit its own account profile through `GET /api/profile/me` and `PUT /api/profile/me`. Edit `firstName`, `lastName`, `contactEmail` and `phone`; these are separate from the displayed, read-only linked student or instructor record. Login email, role and domain linkage cannot be changed here. The model does not contain a profile photo field.
+
+Use `PUT /api/profile/me/password` with the current and new password. A successful change invalidates previous access and refresh tokens; sign in again. Admins can read any account at `GET /api/profile/{accountId}`. Instructors can read the name and linked identity of students enrolled in their own courses at `GET /api/profile/students/{studentId}`; login email, contact email and phone are not shown. There is no endpoint to edit anyone else's account profile.
+
+### Soft delete and restore
+
+Every domain DELETE, including removal of a course enrollment, retains the row with `IsDeleted = true`. The shared EF Core filters hide those rows from lists, details, counts, and WinForms on its usual reload. Rows that still have active dependents cannot be deleted (`409 Conflict` in the API); nothing cascades. Removing an enrollment does not erase historical attendance. Adding that enrollment again reactivates the existing link.
+
+Admins can `PUT /api/{resource}/{id}/restore` for courses, course sessions, departments, instructors, students and attendance. It returns `204` for a successful restore (or an already active row), `404` if the ID does not exist, and `409` if a required parent is still deleted or the active attendance already exists. Restoration brings back only that record. Existing installations must apply the latest `AppDbContext` migration before running either UI and the latest `AuthDbContext` migration before running the API. Both use the migration commands above, not automatic startup changes.

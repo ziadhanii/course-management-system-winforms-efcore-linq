@@ -54,6 +54,7 @@ public sealed class AuthService(UserManager<AppUser> users, AuthDbContext databa
         var existing = await database.RefreshTokens.Include(x => x.User)
             .SingleOrDefaultAsync(x => x.Hash == Hash(token), cancellationToken);
         if (existing is null || existing.RevokedAt is not null || existing.ExpiresAt <= now
+            || existing.SecurityStamp != await users.GetSecurityStampAsync(existing.User)
             || await users.IsLockedOutAsync(existing.User))
             return null;
 
@@ -91,9 +92,11 @@ public sealed class AuthService(UserManager<AppUser> users, AuthDbContext databa
     private async Task<TokenResponse> CreateTokensAsync(AppUser user, DateTimeOffset now)
     {
         var expiry = now.AddMinutes(15);
+        var stamp = await users.GetSecurityStampAsync(user);
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, user.Id),
+            new(JwtSettings.StampClaim, stamp),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N"))
         };
         claims.AddRange((await users.GetRolesAsync(user)).Select(role => new Claim(JwtSettings.RoleClaim, role)));
@@ -104,7 +107,7 @@ public sealed class AuthService(UserManager<AppUser> users, AuthDbContext databa
             new SigningCredentials(jwt.SigningKey, SecurityAlgorithms.HmacSha256));
         var refresh = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
         var refreshExpiry = now.AddDays(14);
-        database.RefreshTokens.Add(new RefreshToken { Hash = Hash(refresh), UserId = user.Id, ExpiresAt = refreshExpiry });
+        database.RefreshTokens.Add(new RefreshToken { Hash = Hash(refresh), UserId = user.Id, SecurityStamp = stamp, ExpiresAt = refreshExpiry });
         return new(new JwtSecurityTokenHandler().WriteToken(accessToken), expiry, refresh, refreshExpiry);
     }
 

@@ -114,7 +114,7 @@ public sealed partial class CrudTests(ITestOutputHelper output)
         await RowAsync(HttpMethod.Get, "/api/students/me/courses", 403, 403, 200);
         var ownCourses = await CheckAsync(student, HttpMethod.Get, "/api/students/me/courses", 200);
         Assert.Equal(new[] { 1, 2, 4 }, ownCourses.GetProperty("items").EnumerateArray().Select(x => x.GetProperty("id").GetInt32()));
-        await RowAsync(HttpMethod.Put, "/api/students/me", 403, 403, 204, new { firstName = "Test", lastName = "Student", phone = "" });
+        await RowAsync(HttpMethod.Put, "/api/students/me", 405, 405, 405, new { firstName = "Test", lastName = "Student", phone = "" });
         await RowAsync(HttpMethod.Get, "/api/auth/me", 200, 200, 200);
         await RowAsync(HttpMethod.Put, "/api/courses/1/students/10", 204, 403, 403);
         await RowAsync(HttpMethod.Delete, "/api/courses/1/students/10", 204, 403, 403);

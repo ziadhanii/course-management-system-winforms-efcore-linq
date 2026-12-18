@@ -18,7 +18,8 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
 
     public virtual async Task<T?> GetByIdAsync(int id)
     {
-        return await _dbSet.FindAsync(id);
+        var entity = await _dbSet.FindAsync(id);
+        return entity is ISoftDeletable { IsDeleted: true } ? null : entity;
     }
 
     public virtual async Task<IEnumerable<T>> GetAllAsync()
@@ -65,12 +66,21 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
 
     public virtual void Remove(T entity)
     {
+        if (entity is ISoftDeletable && _context.Entry(entity).State != EntityState.Added)
+        {
+            var flag = _context.Entry(entity).Property(nameof(ISoftDeletable.IsDeleted));
+            flag.CurrentValue = true;
+            flag.IsModified = true;
+            return;
+        }
+
         _dbSet.Remove(entity);
     }
 
     public virtual void RemoveRange(IEnumerable<T> entities)
     {
-        _dbSet.RemoveRange(entities);
+        foreach (var entity in entities)
+            Remove(entity);
     }
 
     public virtual IQueryable<T> Query()

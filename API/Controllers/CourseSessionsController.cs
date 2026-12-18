@@ -66,15 +66,6 @@ public sealed class CourseSessionsController(ICourseSessionService service, Page
             return NotFound();
         if (!access.IsAdmin && (request.InstructorId != access.InstructorId || !await access.CanManageCourseAsync(request.CourseId)))
             return Forbid();
-        if (!access.IsAdmin)
-        {
-            var current = await service.GetSessionByIdAsync(id);
-            if (!current.Success)
-                return current.ToProblem(this);
-            if (current.Data!.CourseId != request.CourseId && current.Data.AttendanceCount > 0)
-                return Problem(statusCode: StatusCodes.Status409Conflict, detail: "Cannot move a session with attendance records.");
-        }
-
         var result = await service.UpdateSessionAsync(new CourseSessionUpdateDto
         {
             Id = id,
@@ -100,4 +91,16 @@ public sealed class CourseSessionsController(ICourseSessionService service, Page
         var result = await service.DeleteSessionAsync(id);
         return result.Success ? NoContent() : result.ToProblem(this);
     }, cancellationToken);
+
+    [HttpPut("{id:int}/restore")]
+    [Authorize(Roles = Roles.Admin)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Restore([FromRoute] int id, [FromServices] ResourceRestoreService restore,
+        CancellationToken cancellationToken)
+    {
+        var result = await restore.RestoreSessionAsync(id, cancellationToken);
+        return result.Success ? NoContent() : result.ToProblem(this);
+    }
 }

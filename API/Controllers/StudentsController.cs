@@ -3,7 +3,6 @@ using API.Contracts;
 using API.Infrastructure;
 using BusinessLogic.DTOs.Student;
 using BusinessLogic.Interfaces;
-using DataAccess.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,7 +11,7 @@ namespace API.Controllers;
 [ApiController]
 [Route("api/students")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status500InternalServerError)]
-public sealed class StudentsController(IStudentService service, PagedQueries queries, IUnitOfWork unitOfWork) : ControllerBase
+public sealed class StudentsController(IStudentService service, PagedQueries queries) : ControllerBase
 {
     [HttpGet]
     [Authorize(Roles = Roles.Admin)]
@@ -68,10 +67,19 @@ public sealed class StudentsController(IStudentService service, PagedQueries que
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete([FromRoute] int id)
     {
-        if (await unitOfWork.CourseSessionAttendances.AnyAsync(x => x.StudentId == id))
-            return Problem(statusCode: StatusCodes.Status409Conflict, detail: "Cannot delete student with attendance records");
-
         var result = await service.DeleteStudentAsync(id);
+        return result.Success ? NoContent() : result.ToProblem(this);
+    }
+
+    [HttpPut("{id:int}/restore")]
+    [Authorize(Roles = Roles.Admin)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Restore([FromRoute] int id, [FromServices] ResourceRestoreService restore,
+        CancellationToken cancellationToken)
+    {
+        var result = await restore.RestoreStudentAsync(id, cancellationToken);
         return result.Success ? NoContent() : result.ToProblem(this);
     }
 }

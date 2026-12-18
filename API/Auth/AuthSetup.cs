@@ -12,6 +12,7 @@ namespace API.Auth;
 
 public sealed record JwtSettings(string Key, string Issuer, string Audience)
 {
+    public const string StampClaim = "stamp";
     public const string RoleClaim = "role";
     public const string InstructorClaim = "instructor_id";
     public SymmetricSecurityKey SigningKey => new(Encoding.UTF8.GetBytes(Key));
@@ -41,6 +42,7 @@ internal static class AuthSetup
             options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
         }).AddRoles<IdentityRole>().AddEntityFrameworkStores<AuthDbContext>();
         services.AddScoped<AuthService>();
+        services.AddScoped<ProfileService>();
         services.AddHttpContextAccessor();
         services.AddScoped<CourseAccess>();
         services.AddAuthorization();
@@ -48,6 +50,17 @@ internal static class AuthSetup
         {
             options.MapInboundClaims = false;
             options.IncludeErrorDetails = false;
+            options.Events = new JwtBearerEvents
+            {
+                OnTokenValidated = async context =>
+                {
+                    var users = context.HttpContext.RequestServices.GetRequiredService<UserManager<AppUser>>();
+                    var user = context.Principal is null ? null : await users.GetUserAsync(context.Principal);
+                    var stamp = context.Principal?.FindFirst(JwtSettings.StampClaim)?.Value;
+                    if (user is null || stamp is null || stamp != await users.GetSecurityStampAsync(user))
+                        context.Fail("Session is no longer valid.");
+                }
+            };
             options.TokenValidationParameters = new TokenValidationParameters
             {
                 ValidAlgorithms = [SecurityAlgorithms.HmacSha256],

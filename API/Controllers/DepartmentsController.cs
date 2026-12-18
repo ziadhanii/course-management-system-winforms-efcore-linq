@@ -68,4 +68,16 @@ public sealed class DepartmentsController(IDepartmentService service, PagedQueri
         var result = await service.DeleteDepartmentAsync(id);
         return result.Success ? NoContent() : result.ToProblem(this);
     }
+
+    [HttpPut("{id:int}/restore")]
+    [Authorize(Roles = Roles.Admin)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Restore([FromRoute] int id, [FromServices] ResourceRestoreService restore,
+        CancellationToken cancellationToken)
+    {
+        var result = await restore.RestoreDepartmentAsync(id, cancellationToken);
+        return result.Success ? NoContent() : result.ToProblem(this);
+    }
 }

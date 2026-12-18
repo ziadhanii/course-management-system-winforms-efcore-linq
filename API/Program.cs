@@ -12,6 +12,7 @@ var connectionString = builder.Configuration.GetConnectionString("CourseManageme
 builder.Services.AddApplicationServices(connectionString);
 builder.Services.AddCourseAuthentication(builder.Configuration, connectionString);
 builder.Services.AddScoped<PagedQueries>();
+builder.Services.AddScoped<ResourceRestoreService>();
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddSwaggerGen(options =>

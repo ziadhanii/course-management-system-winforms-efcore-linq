@@ -183,6 +183,9 @@ public class StudentService(
             if (hasEnrollments)
                 return Result.FailureResult("Cannot delete student with active course enrollments");
 
+            if (await unitOfWork.CourseSessionAttendances.AnyAsync(x => x.StudentId == id))
+                return Result.FailureResult("Cannot delete student with attendance records");
+
             unitOfWork.Students.Remove(student);
             await unitOfWork.SaveChangesAsync();
 
@@ -210,13 +213,12 @@ public class StudentService(
             if (isEnrolled)
                 return Result.FailureResult("Student is already enrolled in this course");
 
-            var enrollment = new CourseStudent
-            {
-                CourseId = courseId,
-                StudentId = studentId
-            };
+            var deletedEnrollment = await unitOfWork.CourseStudents.GetDeletedEnrollmentAsync(courseId, studentId);
+            if (deletedEnrollment is null)
+                await unitOfWork.CourseStudents.AddAsync(new CourseStudent { CourseId = courseId, StudentId = studentId });
+            else
+                deletedEnrollment.IsDeleted = false;
 
-            await unitOfWork.CourseStudents.AddAsync(enrollment);
             await unitOfWork.SaveChangesAsync();
 
             return Result.SuccessResult();

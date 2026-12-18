@@ -20,7 +20,7 @@ public class DepartmentConfiguration : IEntityTypeConfiguration<Department>
         builder.HasOne(d => d.Manager)
             .WithMany()
             .HasForeignKey(d => d.ManagerId)
-            .OnDelete(DeleteBehavior.SetNull);
+            .OnDelete(DeleteBehavior.ClientNoAction);
 
 
         builder.HasData(
