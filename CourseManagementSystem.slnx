@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="API.Tests/API.Tests.csproj" />
+  <Project Path="API/API.csproj" />
   <Project Path="BusinessLogic/BusinessLogic.csproj" />
   <Project Path="DataAccess/DataAccess.csproj" />
   <Project Path="Presentation/Presentation.csproj" />
